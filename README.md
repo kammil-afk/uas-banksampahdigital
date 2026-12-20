@@ -1,31 +1,40 @@
 # BankSampah Digital
 
-Aplikasi konsol berbasis Java untuk pencatatan setoran sampah, pengelolaan data nasabah, rotasi giliran petugas angkut, serta pencarian rute terpendek menuju TPA. Proyek ini dibuat untuk tugas UAS PjBL mata kuliah Struktur Data.
+Aplikasi konsol Java berbasis menu teks untuk mencatat setoran sampah, mengelola tabungan nasabah, menjadwalkan rotasi petugas angkut secara bergiliran, serta mencari rute angkut terpendek menuju TPA.
 
-## Identitas
-- **Nama / NIM:** Kammil Muhammad / 2511016310004
-- **Program Studi:** Ilmu Komputer, Universitas Lambung Mangkurat
+- **Target SDGs:**
+  - **SDG 11** — Kota dan Permukiman Berkelanjutan (pengelolaan sampah dan efisiensi rute angkut ke TPA)
+  - **SDG 12** — Konsumsi dan Produksi Bertanggung Jawab (pemilahan sampah dan insentif saldo/poin)
+- **Pengguna:** Pengelola bank sampah dan Dinas Lingkungan Hidup (DLH)
+- **Masalah yang Diselesaikan:** Pencatatan setoran manual, pencarian saldo nasabah yang lambat, pembagian giliran petugas yang tidak teratur, dan pemilihan rute truk menuju TPA yang tidak efisien.
 
-## Target SDGs
-- **SDG 11:** Kota dan Permukiman yang Berkelanjutan (pengelolaan sampah dan efisiensi rute angkut)
-- **SDG 12:** Konsumsi dan Produksi yang Bertanggung Jawab (pemilahan dan daur ulang sampah lewat saldo/poin)
+## Spesifikasi Teknis
+- **Bahasa & Antarmuka:** Java 17+, aplikasi konsol berbasis menu teks
+- **Paket:** `uas.banksampahdigital` (setiap kelas struktur data dan entitas berada di file `.java` terpisah)
+- **Pustaka yang Digunakan:** hanya `java.util.Scanner` (input konsol). Tidak menggunakan `java.util.LinkedList`, `Stack`, `ArrayDeque`, atau `TreeMap` bawaan Java untuk struktur data inti.
+- **Penyimpanan Data Awal:** diisi langsung di dalam kode (`loadDataAwal()` di `Main.java`) dengan data fiktif tanpa data pribadi asli.
 
-## Struktur Data yang Digunakan (P09–P15)
-Seluruh struktur data inti dibuat sendiri di dalam package `uas.banksampahdigital` tanpa memakai `LinkedList`, `Stack`, `ArrayDeque`, atau `TreeMap` bawaan Java.
-
-| Pertemuan | Struktur Data | Kelas | Fungsi di Aplikasi |
-| :--- | :--- | :--- | :--- |
-| P09 | Rekursi | `JenisSampahLinkedList` | Menghitung total berat (`hitungTotalBerat()`) dan total poin (`hitungTotalPoin()`) secara rekursif |
-| P10 | Linked List Non-Circular | `JenisSampahLinkedList` | Menyimpan master jenis sampah (`insertDepan`, `insertBelakang`, `hapus`, `cari`, `tampil`) |
-| P11 | Circular Linked List | `PetugasCircularList` | Mengatur rotasi giliran petugas/truk (`insert`, `hapus`, `putar`, `tampil`) |
-| P12 | Stack | `UndoStack` | Membatalkan transaksi setoran terakhir, kapasitas 5 (`push`, `pop`, `peek`, `isEmpty`, `isFull`, `clear`) |
-| P13 | Queue | `AntreanQueue` | Antrean setoran nasabah, kapasitas 5 (`enqueue`, `dequeue`, `isEmpty`, `isFull`, `clear`, `print`) |
-| P14 | Binary Search Tree (BST) | `NasabahBST` | Menyimpan data nasabah berdasarkan No. Rekening (`insert`, `search`, `inorder`, `preorder`, `postorder`, `min`, `max`) |
-| P15 | Graf Berbobot | `GrafRute` | Jaringan 9 lokasi & 14 jalan berbobot km dengan matriks `int[][]` (`bfs`, `dijkstra`, `tutupJalan`, `tampil`) |
+## Pemetaan Struktur Data & Fitur (P09–P15)
+| Pertemuan | Struktur Data | Kelas | Operasi Minimum yang Diimplementasikan | Peran di Program |
+| :--- | :--- | :--- | :--- | :--- |
+| P09 | Rekursi | `JenisSampahLinkedList` | `hitungBerat(Node)` dan `hitungPoin(Node)` (*base case* `node == null`) | Menghitung total berat (kg) dan total poin seluruh sampah terkumpul |
+| P10 | Linked List Non-Circular | `JenisSampahLinkedList` | `insertDepan`, `insertBelakang`, `hapus`, `cari`, `tampil` | Data master jenis sampah, harga/kg, poin/kg, dan akumulasi berat |
+| P11 | Circular Linked List | `PetugasCircularList` | `insert`, `hapus`, `putar`, `tampil` | Rotasi giliran petugas/truk angkut secara bergiliran (*round robin*) |
+| P12 | Stack | `UndoStack` | `push`, `pop`, `peek`, `isEmpty`, `isFull`, `clear` (+ `tampil`) | Riwayat dan *undo* transaksi setoran terakhir (kapasitas 5) |
+| P13 | Queue | `AntreanQueue` | `enqueue`, `dequeue`, `isEmpty`, `isFull`, `clear`, `print` | Antrean setoran nasabah berbasis *circular array* (kapasitas 5) |
+| P14 | Binary Search Tree (BST) | `NasabahBST` | `insert`, `search`, `inorder`, `preorder`, `postorder`, `min`, `max` | Data master nasabah berdasarkan `noRek` untuk pencarian cepat & daftar terurut |
+| P15 | Graf Berbobot | `GrafRute` | Matriks `int[][] adj`, `bfs`, `dijkstra` (+ `tambahJalan`, `tutupJalan`, `tampil`) | Jaringan 9 lokasi & 14 jalan berbobot km untuk mencari rute ke TPA |
 
 ### Fitur Pengayaan
-- **Hapus simpul BST dua anak** (`NasabahBST.hapus`) dengan mengganti node menggunakan nilai terkecil dari subtree kanan.
-- **Deteksi graf tak terhubung** (`GrafRute.cekTerhubung`) untuk menampilkan lokasi yang terputus saat ada ruas jalan ditutup.
+1. **Hapus simpul BST dua anak** (`NasabahBST.hapus` / `hapusRekursif`) — mengganti node yang dihapus dengan nilai terkecil dari subtree kanan (*inorder successor*).
+2. **Deteksi graf tak terhubung** (`GrafRute.cekTerhubung`) — memeriksa keterjangkauan seluruh lokasi dari simpul `0` (Bank Sampah Pusat) dan menampilkan simpul yang terputus.
+
+## Alur Kerja Terintegrasi
+1. Pendaftaran setoran memvalidasi nomor rekening pada **BST (`NasabahBST`)** dan kode sampah pada **Linked List (`JenisSampahLinkedList`)**, lalu memasukkannya ke **Queue (`AntreanQueue`)**.
+2. Memproses antrean terdepan (`dequeue`) otomatis menambah saldo & poin nasabah di **BST**, menambah akumulasi berat di **Linked List**, serta menyimpan transaksi ke **Stack (`UndoStack`)**.
+3. Jika terjadi salah input, aksi `pop` pada **Stack** mengembalikan saldo, poin nasabah, dan berat jenis sampah ke kondisi sebelumnya.
+4. Menu rekap menjumlahkan total berat dan poin seluruh jenis sampah secara **rekursif**.
+5. Penugasan pengangkutan memutar giliran di **Circular Linked List (`PetugasCircularList`)**, lalu **Graf (`GrafRute`)** menentukan rute angkut menggunakan BFS atau Dijkstra.
 
 ## Struktur File
 ```text
@@ -43,55 +52,46 @@ src/uas/banksampahdigital/
 └── UndoStack.java
 ```
 
-## Data Awal
-Data fiktif dimuat otomatis oleh method `loadDataAwal()` di `Main.java`:
-- **20 nasabah** (urutan No. Rekening diacak agar BST tetap bercabang)
-- **8 jenis sampah** (`S01`–`S08`, total awal **76.0 kg** dan **648 poin**)
-- **4 petugas/truk** (`P01`–`P04`)
-- **9 lokasi & 14 jalan berbobot (km)** dari Bank Sampah Pusat (`0`) hingga TPA Sejahtera (`8`)
+## Data Awal & Peta Graf
+Dimuat otomatis oleh `loadDataAwal()` di `Main.java`:
+- **20 nasabah** (urutan `noRek` acak mulai dari `1050, 1025, 1075, ...` agar BST bercabang; rentang `1005`–`1095`)
+- **8 jenis sampah** (`S01`–`S08`) dengan total awal **76.0 kg** dan **648 poin**
+- **4 petugas/truk angkut** (`P01`–`P04`, truk `T01`–`T04`)
+- **Graf 9 simpul & 14 sisi tak berarah berbobot (km):**
+  - Simpul: `0` Bank Sampah Pusat, `1` TPS Melati, `2` TPS Kenanga, `3` TPS Dahlia, `4` TPS Mawar, `5` TPS Cendana, `6` TPS Flamboyan, `7` Simpang Teratai, `8` TPA Sejahtera
+  - Sisi (km): `(0-1: 3)`, `(0-2: 5)`, `(0-3: 2)`, `(1-2: 2)`, `(1-4: 6)`, `(2-4: 3)`, `(2-5: 4)`, `(3-5: 5)`, `(3-6: 4)`, `(4-7: 4)`, `(5-7: 2)`, `(5-6: 3)`, `(6-8: 7)`, `(7-8: 3)`
 
 ## Cara Menjalankan (JDK 17+)
 
-### Lewat NetBeans
-1. Clone atau unduh repository ini, lalu buka proyek di NetBeans (**File > Open Project...**).
-2. Pastikan project memakai **JDK 17** atau lebih baru.
-3. Klik kanan `Main.java` → **Run File** (`Shift + F6`).
+### NetBeans
+1. Buka proyek melalui **File > Open Project...**
+2. Pastikan **Java Platform** proyek menggunakan **JDK 17** atau lebih baru.
+3. Klik kanan `src/uas/banksampahdigital/Main.java` → **Run File** (`Shift + F6`), atau tekan **F6**.
 
-### Lewat CMD (Windows)
-Dari folder utama proyek, jalankan:
+### Terminal / Command Prompt (Windows)
+Dari folder utama proyek (sejajar folder `src`):
 ```bat
 mkdir bin
 javac -d bin src\uas\banksampahdigital\*.java
 java -cp bin uas.banksampahdigital.Main
 ```
 
-## Daftar Menu
-1. **Data Jenis Sampah** — tambah depan/belakang, hapus, cari, lihat semua
-2. **Data Nasabah** — tambah, cari rekening, inorder/preorder/postorder, min/max, hapus nasabah
-3. **Antrean Setoran** — tambah antrean, proses terdepan, lihat antrean, kosongkan
-4. **Undo Transaksi** — lihat transaksi terakhir, batalkan terakhir, lihat riwayat, kosongkan
-5. **Rekap Total Sampah** — hitung total berat dan poin secara rekursif
-6. **Rotasi Petugas** — lihat petugas, tugaskan & putar giliran, tambah/hapus petugas
-7. **Rute Angkut ke TPA** — lihat peta, cek lokasi terhubung, jalur BFS, rute Dijkstra, tutup jalan
+## Menu Aplikasi
+1. **Data Jenis Sampah** — Tambah depan, tambah belakang, hapus, cari, lihat semua
+2. **Data Nasabah** — Tambah nasabah, cari rekening, inorder, preorder, postorder, min & max, hapus nasabah
+3. **Antrean Setoran** — Tambah antrean, proses terdepan, lihat antrean, kosongkan antrean
+4. **Undo Transaksi** — Lihat transaksi terakhir, batalkan transaksi terakhir, lihat semua riwayat, kosongkan riwayat
+5. **Rekap Total Sampah** — Total berat dan total poin (rekursif)
+6. **Rotasi Petugas** — Lihat petugas, tugaskan & putar giliran, tambah petugas, hapus petugas
+7. **Rute Angkut ke TPA** — Lihat peta, cek lokasi terhubung, jalur BFS, rute terpendek Dijkstra, tutup jalan
 0. **Keluar**
 
-## Ringkasan Uji Skenario & Kasus Batas
-- **Queue kosong & penuh:** memproses saat kosong menampilkan pesan; menambah lebih dari 5 setoran menampilkan pesan antrean penuh.
-- **Undo transaksi:** membatalkan transaksi terakhir mengembalikan saldo/poin nasabah dan berat sampah seperti semula.
-- **Rute `0` (Bank Sampah Pusat) → `8` (TPA Sejahtera):**
-  - BFS: `Bank Sampah Pusat -> TPS Dahlia -> TPS Flamboyan -> TPA Sejahtera` (**13 km**)
-  - Dijkstra: `Bank Sampah Pusat -> TPS Dahlia -> TPS Cendana -> Simpang Teratai -> TPA Sejahtera` (**12 km**)
-- **Graf tak terhubung:** setelah menutup jalan `(6, 8)` dan `(7, 8)`, `cekTerhubung()` mendeteksi `8 - TPA Sejahtera` tidak terjangkau, dan pencarian BFS/Dijkstra memberi pesan tanpa error.
-
-## Kompleksitas Waktu (Big-O)
-| Operasi | Struktur Data | Kompleksitas |
-| :--- | :--- | :--- |
-| Tambah depan | Linked List | O(1) |
-| Tambah belakang / cari / hapus | Linked List | O(n) |
-| Tambah / putar giliran | Circular Linked List | O(1) |
-| `push`, `pop`, `peek` | Stack | O(1) |
-| `enqueue`, `dequeue` | Queue | O(1) |
-| `insert`, `search`, `min`, `max`, `hapus` | BST | Rata-rata O(log n), terburuk O(n) |
-| Traversal (`inorder`/`preorder`/`postorder`) | BST | O(n) |
-| Total berat & poin | Rekursi (Linked List) | O(n) |
-| BFS, cek terhubung, Dijkstra | Graf (`int[][]`) | O(V²) |
+## Skenario Uji & Penanganan Kasus Batas
+- **Kondisi kosong:** `dequeue` saat antrean kosong, `pop`/`peek` saat riwayat undo kosong, atau tampil saat data kosong menampilkan pesan peringatan tanpa error.
+- **Kondisi penuh:** memasukkan lebih dari 5 transaksi ke `AntreanQueue` memunculkan pesan antrean penuh; jika `UndoStack` penuh (5/5), program memberi catatan peringatan tanpa menghentikan transaksi.
+- **Data tidak ditemukan:** pencarian atau penghapusan kode sampah, nomor rekening, ID petugas, maupun ruas jalan yang tidak ada ditangani dengan pesan informatif.
+- **Input tidak valid:** `inputAngka()` dan `inputDesimal()` menangani kesalahan format input (termasuk koma `,` pada angka desimal).
+- **Perbandingan rute (`0` → `8`):**
+  - **BFS:** `Bank Sampah Pusat -> TPS Dahlia -> TPS Flamboyan -> TPA Sejahtera` (**13 km**)
+  - **Dijkstra:** `Bank Sampah Pusat -> TPS Dahlia -> TPS Cendana -> Simpang Teratai -> TPA Sejahtera` (**12 km**)
+- **Graf tak terhubung:** setelah menutup jalan `(6, 8)` dan `(7, 8)`, menu cek konektivitas mendeteksi `8 - TPA Sejahtera` tidak terjangkau, dan pencarian BFS/Dijkstra menampilkan pesan rute tidak tersedia.
